@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Assistente IA</title>
+<meta name="description" content="Assistente IA: um assistente virtual simples, feito com HTML e JavaScript puro.">
+<style>
+:root { --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: linear-gradient(135deg, #0f172a, #1e293b); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+header { text-align: center; padding: 2rem 1rem 1rem; }
+h1 { margin: 0 0 .5rem; font-size: 2rem; }
+header p { color: var(--muted); margin: 0; }
+.chat { width: min(720px, 92%); margin: 1rem auto 2rem; background: var(--card); border-radius: 16px; padding: 1rem; box-shadow: 0 10px 30px rgba(0,0,0,.4); display: flex; flex-direction: column; height: 70vh; }
+.messages { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: .75rem; padding: .5rem; }
+.msg { max-width: 80%; padding: .6rem .9rem; border-radius: 14px; line-height: 1.4; white-space: pre-wrap; word-break: break-word; }
+.msg.user { align-self: flex-end; background: var(--accent); color: #082f49; border-bottom-right-radius: 4px; }
+.msg.bot { align-self: flex-start; background: #334155; color: var(--text); border-bottom-left-radius: 4px; }
+.suggestions { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; padding: .75rem 0; }
+.suggestions button { background: transparent; border: 1px solid var(--accent); color: var(--accent); border-radius: 999px; padding: .35rem .9rem; cursor: pointer; font-size: .85rem; }
+.suggestions button:hover { background: rgba(56,189,248,.15); }
+.input-row { display: flex; gap: .5rem; padding-top: .5rem; border-top: 1px solid #334155; }
+input[type=text] { flex: 1; padding: .7rem 1rem; border-radius: 999px; border: 1px solid #475569; background: #0f172a; color: var(--text); outline: none; }
+input[type=text]:focus { border-color: var(--accent); }
+button#sendBtn { background: var(--accent); color: #082f49; border: none; border-radius: 999px; padding: .7rem 1.4rem; cursor: pointer; font-weight: 600; }
+button#sendBtn:hover { filter: brightness(1.1); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Assistente IA</h1>
+  <p>Um assistente virtual simples — HTML e JavaScript puros, sem backend.</p>
+</header>
+<main class="chat">
+  <div class="messages" id="messages"></div>
+  <div class="suggestions" id="suggestions"></div>
+  <div class="input-row">
+    <input type="text" id="userInput" placeholder="Escreva sua mensagem..." autocomplete="off">
+    <button id="sendBtn">Enviar</button>
+  </div>
+</main>
+<script>
+const rules = [
+  { keys: ["olá", "ola", "oi", "hey", "hello", "eae", "bom dia", "boa tarde", "boa noite"], reply: "Olá! Sou a Assistente IA. Posso responder perguntas simples sobre mim e sobre o site. Experimente: \"Qual é o seu nome?\" ou \"Dê uma piada\"." },
+  { keys: ["nome", "quem é você", "seu nome", "o que você é", "o que sou"], reply: "Eu sou a Assistente IA, um assistente virtual simples criado com HTML e JavaScript puros. Não tenho acesso à internet nem a dados reais: minhas respostas são regras locais." },
+  { keys: ["como funciona", "como você funciona", "o que você faz", "comandos", "ajudar", "como usar"], reply: "Funciona assim: escreva sua mensagem na caixa de texto e clique em Enviar (ou pressione Enter). Eu analiso palavras-chave e respondo de forma local. Perguntas de exemplo: \"Olá\", \"Qual é o seu nome?\", \"Dê uma piada\"." },
+  { keys: ["piada", "humor", "brincadeira"], reply: "Por que o JavaScript foi ao médico? Porque ele tinha muitos problemas de escopo! 😄" },
+  { keys: ["obrigado", "valeu", "thanks", "thank"], reply: "De nada! Se quiser, pode perguntar outra coisa." },
+  { keys: ["tchau", "adeus", "bye", "ate"], reply: "Até logo! 👋" },
+  { keys: ["horas", "que horas", "tempo"], reply: "A Assistente IA é um site estático — ela não tem relógio próprio. Mas posso responder perguntas sobre mim ou sobre o site." },
+  { keys: ["site", "o que é este", "o que é a página", "o que é este site"], reply: "Este site é a Assistente IA: uma página estática com um chat que responde por regras em JavaScript. Foi feito para ser gratuito, sem backend." },
+  { keys: ["github"], reply: "Este projeto pode ser publicado no GitHub Pages, que é gratuito. Basta enviar os arquivos para um repositório e ativar o GitHub Pages nas configurações." }
+];
+const fallback = 'Não entendi. Tente perguntar sobre: "Olá", "Qual é o seu nome?", "Como você funciona?", "Dê uma piada".';
+
+function getBotReply(text) {
+  const t = text.toLowerCase();
+  for (const rule of rules) {
+    for (const k of rule.keys) {
+      if (t.includes(k)) return rule.reply;
+    }
+  }
+  return fallback;
+}
+
+function addMessage(text, sender) {
+  const div = document.createElement("div");
+  div.className = "msg " + sender;
+  div.textContent = text;
+  document.getElementById("messages").appendChild(div);
+  document.getElementById("messages").scrollTop = document.getElementById("messages").scrollHeight;
+  return div;
+}
+
+function botReply(userText) {
+  const typing = addMessage("Assistente IA está digitando...", "bot");
+  setTimeout(() => {
+    typing.remove();
+    addMessage(getBotReply(userText), "bot");
+  }, 600);
+}
+
+function sendText(text) {
+  addMessage(text, "user");
+  botReply(text);
+}
+
+function sendMessage() {
+  const input = document.getElementById("userInput");
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = "";
+  sendText(text);
+}
+
+const suggestions = ["Olá", "Qual é o seu nome?", "Como você funciona?", "Dê uma piada", "Ajudar"];
+const sugBox = document.getElementById("suggestions");
+suggestions.forEach(s => {
+  const btn = document.createElement("button");
+  btn.textContent = s;
+  btn.addEventListener("click", () => sendText(s));
+  sugBox.appendChild(btn);
+});
+
+document.getElementById("sendBtn").addEventListener("click", sendMessage);
+document.getElementById("userInput").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); sendMessage(); } });
+
+addMessage("Olá! Sou a Assistente IA. Como posso ajudar?", "bot");
+</script>
+</body>
+</html>
